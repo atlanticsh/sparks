@@ -2,7 +2,7 @@
 
 The roadmap of sparks itself (called OpenCPU until December 2026): the
 translator (decoders, lifters, IR, optimizer, interpreter, WebAssembly
-backend), the runtime (user mode) and the internal tool. It keeps the current
+backend), the runtime (user mode) and the `sparks` command. It keeps the current
 state, what comes next, the completed work with its measured results and
 the backlog.
 
@@ -60,7 +60,7 @@ The engine work in progress or due, in order:
 
 | Work | What | State |
 |---|---|---|
-| Rename to sparks | One translator crate (`sparks`) and one runtime crate (`sparks-runtime`) instead of sixteen; placeholders for other backends removed | 🟡 |
+| Rename to sparks | Three crates instead of sixteen: the translator (`sparks`), the runtime (`sparks-runtime`) and the command (`sparks-cli`), all to be published; placeholders for other backends removed | 🟡 (renamed and merged; the first release under the new names is next) |
 | First `sparks-runtime` release | `Process::spawn_fork` (forking a waiting process for the host), under the new name | done, not released |
 | Guest servers for previews | Responses streamed as they come, raw TCP into the guest for upgraded connections (WebSockets), absolute paths outside a preview's scope (U8 part 2) | 🟡 |
 | Python's cold start | The first command of a fresh Python faster: first-tier compilation, compiling hot blocks right after a restore (P6), on-demand pages for mapped files | ⬜ |

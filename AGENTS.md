@@ -7,7 +7,8 @@ Guidance for AI coding agents (and humans) working in this repository.
 sparks (called OpenCPU until December 2026) runs machine code from other
 CPU architectures as WebAssembly, in the browser first: **decoder → lifter
 → IR → optimizer → WebAssembly**, with a reference interpreter. WebAssembly
-is the only output; the Cranelift native backend is paused. Two crates:
+is the only output; the Cranelift native backend is paused. Three crates,
+all published on crates.io:
 
 - **`sparks`** (Apache-2.0, `no_std`): the translator, as modules (`ir`,
   `riscv::{decode, lift}`, `opt`, `interp`, `wasm`).
@@ -17,6 +18,8 @@ is the only output; the Cranelift native backend is paused. Two crates:
   It is the base of a product that runs real Linux binaries (Alpine
   riscv64 packages) in the browser, unmodified. System mode (a full
   RISC-V `virt` machine booting Linux) is planned in the same crate.
+- **`sparks-cli`** (AGPL-3.0 or commercial): the `sparks` command, to run
+  programs on this machine (on wasmtime) and build images and snapshots.
 
 The guest ISA today is RV64GC; AArch64 and x86-64 are the next inputs,
 added as modules behind features once their code exists (no placeholders).
@@ -25,9 +28,13 @@ JS layer over the user-mode file system and process table.
 
 Read the [roadmap](docs/roadmap.md) for the engine's current state, what
 comes next, the completed work (U, P, machines) and the backlog, and the
-[project vision](docs/vision.md) for direction. Atlantic's product built
-on sparks (the browser runtime, the SDK, images, the gateway) has its own
-private roadmap.
+[project vision](docs/vision.md) for direction.
+
+sparks is the open source project and product. Atlantic maintains it and
+runs company systems around it (accounts, billing, usage, the image
+registry, the network gateway), plus the SDK and the browser runtime, in
+private repositories with their own roadmaps. None of those are part of
+this repository, and nothing here may depend on them.
 
 ## Layout
 
@@ -40,7 +47,7 @@ private roadmap.
 | `crates/sparks/src/wasm` | IR → WebAssembly modules (the JIT's code generator) |
 | `crates/sparks/tests` | riscv-tests, lifter programs, differential (reference model and JIT under wasmtime) and `llvm-mc` tests |
 | `crates/sparks-runtime` | User mode: ELF loader, syscalls, memory, fs, processes, signals, tty, network, images, snapshots |
-| `crates/sparks-cli` | Internal `sparks` binary, not published (`sparks run [--image TAR] [--cwd DIR] [-p PORT:GUEST] [--stats] [--strace] PROGRAM`, `sparks run --snapshot FILE`, `sparks snapshot -o FILE PROGRAM`, `sparks image -o FILE.img ARCHIVE.tar`); Atlantic's image pipeline and benchmarks call it |
+| `crates/sparks-cli` | The `sparks` command (`sparks run [--image TAR] [--cwd DIR] [-p PORT:GUEST] [--stats] [--strace] PROGRAM`, `sparks run --snapshot FILE`, `sparks snapshot -o FILE PROGRAM`, `sparks image -o FILE.img ARCHIVE.tar`); Atlantic's image pipeline and benchmarks call it too |
 | `docs/` | Vision, CPU requirements of the IR, roadmap (current state, next, completed work, backlog) |
 | `linkedin/` | Local marketing drafts, gitignored: never commit or edit |
 
@@ -55,11 +62,12 @@ cargo build --release -p sparks-runtime --target wasm32-unknown-unknown  # the r
 ```
 
 The browser runtime (the WebAssembly bindings), the image recipes, the
-network gateway (`proxy/`), the playground and the benchmarks moved to
-Atlantic's private repository `atlanticsh/runtime` on 2026-12-09, with
-their history; this repository no longer has them in any commit. Changes
-to `sparks-runtime`'s machine API (`Process::boot`, `spawn`, channels,
-reports) are used there: keep them compatible or update both.
+network gateway, the playground and the benchmarks moved to Atlantic's
+private repositories on 2026-12-09; this repository no longer has them in
+any commit. Atlantic's browser runtime uses `sparks-runtime`'s machine API
+(`Process::boot`, `spawn`, channels, reports), and its image pipeline
+uses the `sparks` command's output (`sparks image:`, `sparks snapshot:`):
+keep them compatible, or say what changes in the changelog.
 
 Run the slow suites in release mode. Optional suites need programs that are
 **downloaded, never committed** (GPL/PSF licensed); they skip unless the

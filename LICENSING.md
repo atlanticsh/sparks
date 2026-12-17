@@ -20,7 +20,7 @@ licensed under the
 | Crate | Role |
 |---|---|
 | `sparks-runtime` | Linux programs on sparks: system calls, processes, file system, images, snapshots |
-| `sparks-cli` | Atlantic's internal tool (it links `sparks-runtime`); not published |
+| `sparks-cli` | The `sparks` command (it links `sparks-runtime`) |
 
 Anything that links these crates, including a WebAssembly build served to
 browsers, is covered by the AGPL. In short: if you distribute it, or let

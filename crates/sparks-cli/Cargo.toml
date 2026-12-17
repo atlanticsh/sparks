@@ -1,6 +1,6 @@
 [package]
 name = "sparks-cli"
-description = "Atlantic's internal tool to build sparks images and snapshots, and to run and debug RISC-V Linux programs on this machine."
+description = "The sparks command: run RISC-V Linux programs on this machine, and build sparks images and snapshots."
 version = "0.5.0"
 edition.workspace = true
 license = "AGPL-3.0-only"
@@ -8,9 +8,7 @@ repository.workspace = true
 homepage.workspace = true
 keywords.workspace = true
 categories.workspace = true
-# Internal: images and snapshots for the registry, benchmarks and
-# debugging. Users build images through the SDK and the website instead.
-publish = false
+readme = "README.md"
 
 [[bin]]
 name = "sparks"

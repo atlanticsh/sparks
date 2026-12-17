@@ -21,13 +21,14 @@ and from 0.7.0 on each one is tagged `vX.Y.Z` in git.
   (next); the Cranelift native backend is paused. The GitHub repository
   is `atlanticsh/sparks`, and Atlantic's SDK is `@atlanticsh/sparks` on
   npm.
-- **Sixteen crates become two published ones and an internal tool.**
+- **Sixteen crates become three.**
   `opencpu-ir`, `-decode-riscv`, `-lift-riscv`, `-interp`, `-opt` and
   `-backend-wasm` are modules of [`sparks`](crates/sparks/CHANGELOG.md)
   (Apache-2.0); `opencpu-user` is
   [`sparks-runtime`](crates/sparks-runtime/CHANGELOG.md) (AGPL-3.0 or
-  commercial); `opencpu-cli` is `sparks-cli`, Atlantic's internal tool
-  (the `sparks` command), not published.
+  commercial); `opencpu-cli` is [`sparks-cli`](crates/sparks-cli/CHANGELOG.md)
+  (the `sparks` command, AGPL-3.0 or commercial), published on crates.io
+  from its next release.
 - The test variables are `SPARKS_*` instead of `OPENCPU_*`
   (`SPARKS_BUSYBOX`, `SPARKS_PYTHON`, `SPARKS_REQUIRE_LLVM_MC`, …).
 - `README.md`, `AGENTS.md`, `LICENSING.md`, `docs/vision.md`,
@@ -308,7 +309,7 @@ lifter → IR → interpreter.
 |---|---|---|
 | [`sparks`](crates/sparks/CHANGELOG.md) | 0.1.0 | Apache-2.0 |
 | [`sparks-runtime`](crates/sparks-runtime/CHANGELOG.md) | 0.9.0 | AGPL-3.0-only |
-| [`sparks-cli`](crates/sparks-cli/CHANGELOG.md) (not published) | 0.5.0 | AGPL-3.0-only |
+| [`sparks-cli`](crates/sparks-cli/CHANGELOG.md) | 0.5.0 | AGPL-3.0-only |
 
 Before the rename (December 2026), the versions were `opencpu-ir` 0.4.0,
 `opencpu-decode-riscv` 0.3.0, `opencpu-lift-riscv` 0.5.0, `opencpu-interp`

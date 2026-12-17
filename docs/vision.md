@@ -34,8 +34,9 @@ sparks has many inputs and one output:
   (Cranelift) is paused, not dropped: it can come back once the web
   product is done.
 
-Outside the browser, the same WebAssembly runs under wasmtime, for tests
-and for Atlantic's internal tool; there is no desktop product.
+Outside the browser, the same WebAssembly runs under wasmtime: in the
+`sparks` command (to run programs and build images on a developer's
+machine) and in the tests. There is no separate native runtime.
 
 ## The layers
 
@@ -61,17 +62,26 @@ WebAssembly backend for free.
 
 ### Crates
 
-Two crates are published, each a set of modules rather than a family of
-small crates:
+Three crates are published, each a set of modules rather than a family
+of small crates:
 
 | Crate | Modules |
 |---|---|
 | `sparks` | `ir`, `riscv::{decode, lift}`, `opt`, `interp`, `wasm`. Guest architectures will be modules behind features (`aarch64`, `x86`) once their code exists |
 | `sparks-runtime` | User mode today; system mode later, in the same crate |
+| `sparks-cli` | The `sparks` command: run programs on this machine, and build images and snapshots (pushing them to Atlantic's registry is planned) |
 
 The license follows the boundary: the translator is permissive, so anyone
-can build on it; the runtime, which turns it into a product, is copyleft
-or commercial.
+can build on it; the runtime, which turns it into a product, and the
+command that links it are copyleft or commercial.
+
+### sparks and Atlantic
+
+sparks is the open source project and product. Atlantic, which maintains
+it, also runs company systems around it: accounts, billing, usage, the
+image registry and the network gateway. Those are not parts of sparks:
+sparks runs without them, and the SDK and the `sparks` command are their
+clients.
 
 ### Images
 

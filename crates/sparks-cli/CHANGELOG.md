@@ -4,18 +4,18 @@ All notable changes to `sparks-cli` (the `sparks` command; `opencpu-cli`
 and `opencpu` until December 2026) are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Versions mark
-the commits where each stage was complete; the crate is not published to
-crates.io (`publish = false`).
+the commits where each stage was complete; the crate is published to
+crates.io from its next release on.
 
 ## [Unreleased]
 
 ### Changed
 
 - **The command is `sparks`**, from the crate `sparks-cli`
-  (`opencpu`/`opencpu-cli` before). It is Atlantic's internal tool, not a
-  product: it runs and debugs programs on this machine and builds the
-  images and snapshots that the browser loads. Messages start with
-  `sparks:` (`sparks image:`, `sparks snapshot:`).
+  (`opencpu`/`opencpu-cli` before). Messages start with `sparks:`
+  (`sparks image:`, `sparks snapshot:`).
+- **Published on crates.io** from its next release, as part of the open
+  source project (`cargo install sparks-cli`), with a README.
 
 ## [0.5.0] - 2026-12-05
 
