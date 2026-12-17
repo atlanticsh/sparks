@@ -1,31 +1,18 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/opencpu",
-    "crates/opencpu-ir",
-    "crates/opencpu-decode-riscv",
-    "crates/opencpu-decode-aarch64",
-    "crates/opencpu-decode-x86",
-    "crates/opencpu-lift-riscv",
-    "crates/opencpu-lift-aarch64",
-    "crates/opencpu-lift-x86",
-    "crates/opencpu-opt",
-    "crates/opencpu-interp",
-    "crates/opencpu-backend-wasm",
-    "crates/opencpu-backend-cranelift",
-    "crates/opencpu-runtime",
-    "crates/opencpu-user",
-    "crates/opencpu-system",
-    "crates/opencpu-cli",
+    "crates/sparks",
+    "crates/sparks-runtime",
+    "crates/sparks-cli",
 ]
 
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
-repository = "https://github.com/atlanticsh/OpenCPU"
-homepage = "https://github.com/atlanticsh/OpenCPU"
-keywords = ["emulator", "wasm", "binary-translation", "jit", "cpu"]
+repository = "https://github.com/atlanticsh/sparks"
+homepage = "https://github.com/atlanticsh/sparks"
+keywords = ["emulator", "wasm", "binary-translation", "jit", "risc-v"]
 categories = ["emulators", "wasm", "compilers"]
 
 [profile.release]
@@ -35,11 +22,6 @@ lto = true
 codegen-units = 1
 
 [workspace.dependencies]
-opencpu-ir = { path = "crates/opencpu-ir", version = "0.4.0" }
-opencpu-decode-riscv = { path = "crates/opencpu-decode-riscv", version = "0.3.0" }
-opencpu-lift-riscv = { path = "crates/opencpu-lift-riscv", version = "0.5.0" }
-opencpu-interp = { path = "crates/opencpu-interp", version = "0.4.1" }
-opencpu-opt = { path = "crates/opencpu-opt", version = "0.1.0" }
-opencpu-backend-wasm = { path = "crates/opencpu-backend-wasm", version = "0.1.0" }
+sparks = { path = "crates/sparks", version = "0.1.0" }
+sparks-runtime = { path = "crates/sparks-runtime", version = "0.9.0" }
 wasmtime = { version = "51", default-features = false, features = ["cranelift", "runtime", "std", "parallel-compilation"] }
-opencpu-user = { path = "crates/opencpu-user", version = "0.9.0" }

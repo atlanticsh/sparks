@@ -1,0 +1,32 @@
+[package]
+name = "sparks-cli"
+description = "Atlantic's internal tool to build sparks images and snapshots, and to run and debug RISC-V Linux programs on this machine."
+version = "0.5.0"
+edition.workspace = true
+license = "AGPL-3.0-only"
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+# Internal: images and snapshots for the registry, benchmarks and
+# debugging. Users build images through the SDK and the website instead.
+publish = false
+
+[[bin]]
+name = "sparks"
+path = "src/main.rs"
+
+[features]
+default = ["jit"]
+# Compile hot guest code to WebAssembly and run it on wasmtime.
+jit = ["sparks-runtime/wasmtime"]
+
+[dependencies]
+sparks.workspace = true
+sparks-runtime = { workspace = true, features = ["host-net"] }
+# `sparks image`: chunks compressed at zstd's highest level (the guest
+# side decodes them in pure Rust).
+zstd = "0.13"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

@@ -583,109 +583,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "opencpu"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-backend-cranelift"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-backend-wasm"
-version = "0.1.0"
-dependencies = [
- "opencpu-interp",
- "opencpu-ir",
- "opencpu-lift-riscv",
- "opencpu-opt",
- "wasmtime",
-]
-
-[[package]]
-name = "opencpu-cli"
-version = "0.5.0"
-dependencies = [
- "libc",
- "opencpu-interp",
- "opencpu-user",
- "zstd",
-]
-
-[[package]]
-name = "opencpu-decode-aarch64"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-decode-riscv"
-version = "0.3.0"
-
-[[package]]
-name = "opencpu-decode-x86"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-interp"
-version = "0.4.1"
-dependencies = [
- "opencpu-ir",
- "rustc_apfloat",
-]
-
-[[package]]
-name = "opencpu-ir"
-version = "0.4.0"
-
-[[package]]
-name = "opencpu-lift-aarch64"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-lift-riscv"
-version = "0.5.0"
-dependencies = [
- "opencpu-decode-riscv",
- "opencpu-interp",
- "opencpu-ir",
- "opencpu-opt",
-]
-
-[[package]]
-name = "opencpu-lift-x86"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-opt"
-version = "0.1.0"
-dependencies = [
- "opencpu-interp",
- "opencpu-ir",
- "opencpu-lift-riscv",
-]
-
-[[package]]
-name = "opencpu-runtime"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-system"
-version = "0.0.0"
-
-[[package]]
-name = "opencpu-user"
-version = "0.9.0"
-dependencies = [
- "opencpu-backend-wasm",
- "opencpu-decode-riscv",
- "opencpu-interp",
- "opencpu-ir",
- "opencpu-lift-riscv",
- "opencpu-opt",
- "ruzstd",
- "sha2",
- "wasmtime",
-]
-
-[[package]]
 name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -905,6 +802,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "sparks"
+version = "0.1.0"
+dependencies = [
+ "rustc_apfloat",
+ "wasmtime",
+]
+
+[[package]]
+name = "sparks-cli"
+version = "0.5.0"
+dependencies = [
+ "libc",
+ "sparks",
+ "sparks-runtime",
+ "zstd",
+]
+
+[[package]]
+name = "sparks-runtime"
+version = "0.9.0"
+dependencies = [
+ "ruzstd",
+ "sha2",
+ "sparks",
+ "wasmtime",
 ]
 
 [[package]]

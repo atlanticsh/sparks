@@ -1,7 +1,12 @@
-# CPU requirements for the OpenCPU IR
+# CPU requirements for the sparks IR
 
 This document maps **what a guest CPU can require** of a binary translator,
-as a basis for designing the OpenCPU IR.
+as a basis for designing the sparks IR (sparks was called OpenCPU until
+December 2026).
+
+> WebAssembly is the only backend today. Sections that mention Cranelift
+> or native hosts describe a backend that is paused; the guest-side
+> requirements (x86-64, AArch64, RISC-V) still apply.
 
 For each area, it describes what real architectures provide, where they
 differ, what Cranelift (CLIF) supports and what the IR needs to represent.
@@ -45,7 +50,7 @@ cases absent from the main three.
 ## 1. Pipeline and responsibilities
 
 ```
-bytes ─► decoder ─► Inst (per-ISA enum) ─► lifter ─► OpenCPU IR ─► backend ─► host code
+bytes ─► decoder ─► Inst (per-ISA enum) ─► lifter ─► sparks IR ─► backend ─► host code
          (format)                         (semantics) (shared)    (Cranelift, interpreter, …)
 ```
 
@@ -590,7 +595,7 @@ the guest kernel handle these responsibilities.
 
 This is a draft for discussion. Names are provisional.
 
-> The first implementation in `crates/opencpu-ir` covered integers and
+> The first implementation in `crates/opencpu-ir` (now `sparks::ir`) covered integers and
 > differed from the proposal below as follows.
 >
 > - **SSA per block** lets subsequent guest instructions in the same

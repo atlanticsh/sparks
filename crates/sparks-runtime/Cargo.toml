@@ -1,0 +1,25 @@
+[package]
+name = "sparks-runtime"
+description = "Run RISC-V Linux programs on sparks, in the browser first: ELF loader, Linux system calls, file system, processes, images and snapshots."
+version = "0.9.0"
+edition.workspace = true
+license = "AGPL-3.0-only"
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+
+[features]
+# The JIT outside the browser: compiled blocks run on wasmtime.
+wasmtime = ["dep:wasmtime"]
+# `HostNet`: the guest's network on this machine's sockets (`std::net`).
+host-net = []
+
+[dependencies]
+sparks.workspace = true
+wasmtime = { workspace = true, optional = true }
+# Images: zstd chunks (decoding in pure Rust, so it builds for the
+# browser) and their SHA-256 identity.
+ruzstd = "0.9"
+sha2 = "0.10"

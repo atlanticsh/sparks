@@ -1,64 +1,58 @@
-# OpenCPU
+# sparks
 
-An open, modular CPU translation toolkit written in Rust, with WebAssembly as a
-first-class target.
+Run machine code from other CPU architectures as WebAssembly, in the
+browser first. Written in Rust.
 
-OpenCPU decodes machine code from one CPU architecture, lifts it into a common
-intermediate representation (IR), and compiles that IR for another platform:
-WebAssembly for the browser and Node, or native code through Cranelift.
+sparks decodes machine code, lifts it into one intermediate
+representation (IR), optimizes it and compiles it to WebAssembly modules.
+On top of that, `sparks-runtime` answers a Linux program's system calls
+itself, with no kernel, so real Linux binaries run unmodified in a browser
+tab.
 
 ```
-RISC-V ─┐                                         ┌─► WebAssembly (browser, Node, WASI)
-AArch64 ┼─► decoders ─► lifters ─► IR ─► backends ┼─► native code (Cranelift)
-x86-64 ─┘                                         └─► IR interpreter
+RISC-V ──┐
+AArch64 ─┼─► decoder ─► lifter ─► IR ─► optimizer ─► WebAssembly
+x86-64 ──┘                         └──► reference interpreter
 ```
 
-OpenCPU is the translation core only. Products built on it, such as browser
-runtimes for playgrounds, teaching and sandboxes, ship under their own names.
+RISC-V (RV64GC) works today; AArch64 and x86-64 are the next inputs.
+WebAssembly is the only output: a native backend (Cranelift) is paused
+until the web product is done.
+
+sparks was called OpenCPU until December 2026.
 
 ## Crates
 
-| Crate | Purpose |
-|---|---|
-| `opencpu` | Facade crate |
-| `opencpu-ir` | The intermediate representation |
-| `opencpu-decode-{riscv,aarch64,x86}` | Instruction decoders and disassemblers |
-| `opencpu-lift-{riscv,aarch64,x86}` | Lifters from instructions to the IR |
-| `opencpu-opt` | IR optimization passes |
-| `opencpu-interp` | Reference IR interpreter |
-| `opencpu-backend-wasm` | IR to WebAssembly |
-| `opencpu-backend-cranelift` | IR to native code via Cranelift |
-| `opencpu-runtime` | Dispatcher, translation cache, guest memory interface (shared by both modes) |
-| `opencpu-user` | User mode: ELF loader, Linux syscall layer, process snapshots |
-| `opencpu-system` | System mode: privileged CPU, soft-MMU, devices, full-machine snapshots |
-| `opencpu-cli` | The `opencpu` command-line tool (not published) |
+| Crate | License | Purpose |
+|---|---|---|
+| [`sparks`](crates/sparks) | Apache-2.0 | The translator: `ir`, `riscv` (decoder, disassembler, lifter), `opt`, `interp` (the reference interpreter) and `wasm` (the backend) |
+| [`sparks-runtime`](crates/sparks-runtime) | AGPL-3.0-only or commercial | Linux programs on sparks: ELF loader, system calls, in-memory file system, processes, signals, terminal, network, images and snapshots |
+| `sparks-cli` (not published) | AGPL-3.0-only | Atlantic's internal tool: run and debug programs on this machine, and build images and snapshots |
 
 ## Status
 
-Early development. The RISC-V path works end to end: RV64GC user-mode
-programs run through the decoder, lifter, IR and interpreter: static musl C
+Early development. The RISC-V path works end to end: static musl C
 programs, BusyBox's shell with pipes, processes and signals, and Alpine's
-dynamically linked `python3`. The official riscv-tests suites `rv64ui`, `rv64um`,
-`rv64ua`, `rv64uf`, `rv64ud` and `rv64uc` pass.
-Hot code is compiled to WebAssembly (`opencpu-backend-wasm`) and run by
-wasmtime in the CLI or by the browser's engine: integer code runs within 3×
-of qemu-riscv64. The Cranelift backend is not written yet.
+dynamically linked Python, Ruby and Go. The official riscv-tests suites
+`rv64ui`, `rv64um`, `rv64ua`, `rv64uf`, `rv64ud` and `rv64uc` pass. Hot
+code is compiled to WebAssembly and run by the browser's engine (or by
+wasmtime in tests and the internal tool): integer code runs within 3× of
+qemu-riscv64.
 
-Run a RISC-V Linux executable:
+Run a RISC-V Linux executable on this machine:
 
 ```sh
-cargo run --release -p opencpu-cli -- run program.elf [args...]
+cargo run --release -p sparks-cli -- run program.elf [args...]
 ```
 
 Add `--strace` before the program to see its system calls, and
 `--image root.tar` to give it a file system from a tar archive (the program
 can then be a path inside it, like `/bin/busybox`).
 
-In the browser, OpenCPU runs through Atlantic's runtime and the
-[`opencpu`](https://www.npmjs.com/package/opencpu) SDK: the browser
-runtime (the WebAssembly bindings), the image catalog, the network
-gateway and the playground are Atlantic's products, developed apart from
-this repository.
+In the browser, sparks runs through Atlantic's runtime and the
+`@atlanticsh/sparks` SDK: the WebAssembly bindings, the image registry,
+the network gateway and the playground are Atlantic's products, developed
+apart from this repository.
 
 ## Documentation
 
@@ -68,11 +62,9 @@ this repository.
 
 ## License
 
-- **Core** (IR, decoders, lifters, optimizer, interpreter, backends):
-  [Apache-2.0](LICENSE-APACHE).
-- **Platforms** (`opencpu-runtime`, `opencpu-user`, `opencpu-system`,
-  `opencpu-cli`): [AGPL-3.0-only](LICENSE-AGPL), or a commercial license
-  from Atlantic.
+- **`sparks`** (the translator): [Apache-2.0](LICENSE-APACHE).
+- **`sparks-runtime` and `sparks-cli`**: [AGPL-3.0-only](LICENSE-AGPL), or a
+  commercial license from Atlantic.
 
 See [LICENSING.md](LICENSING.md) for details and [CONTRIBUTING.md](CONTRIBUTING.md)
 for the contributor license agreement.

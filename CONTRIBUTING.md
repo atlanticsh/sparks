@@ -1,10 +1,10 @@
 # Contributing
 
-Thanks for your interest in OpenCPU.
+Thanks for your interest in sparks.
 
 ## Contributor license agreement
 
-OpenCPU's platform crates are offered under two licenses: the AGPL-3.0 and a
+sparks's runtime crates are offered under two licenses: the AGPL-3.0 and a
 commercial license (see [LICENSING.md](LICENSING.md)). To keep that possible,
 every contribution must be covered by a contributor license agreement (CLA)
 with Atlantic. The CLA:
@@ -21,7 +21,7 @@ not merged.
 ## Licenses of contributions
 
 Contributions to a crate are released under that crate's license as well:
-Apache-2.0 for the core and AGPL-3.0-only for the platform crates.
+Apache-2.0 for the core and AGPL-3.0-only for the runtime crates.
 
 ## Before sending a change
 

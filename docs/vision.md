@@ -1,95 +1,95 @@
-# OpenCPU vision
+# sparks vision
 
-> The direction of OpenCPU, the engine (December 2026). Items listed under
-> **Open questions** are still undecided.
+> The direction of sparks, the engine (December 2026). sparks was called
+> OpenCPU until December 2026. Items listed under **Open questions** are
+> still undecided.
 
 ## In one sentence
 
-**OpenCPU is open infrastructure written in Rust for translating machine code
-from one CPU to another, with WebAssembly as a first-class target.**
+**sparks is open infrastructure written in Rust that runs machine code
+from other CPU architectures as WebAssembly, in the browser first.**
 
-On top of the translation core, OpenCPU runs Linux programs: **user mode**
+On top of the translator, sparks runs Linux programs: `sparks-runtime`
 answers a program's system calls itself, with no kernel, so real Linux
-binaries (Alpine's riscv64 packages) run unmodified in a browser or a
-command line; **system mode** (not started) will boot a whole Linux
-machine.
+binaries (Alpine's riscv64 packages, for example) run unmodified in a
+browser tab. A system mode that boots a whole Linux machine is planned.
 
 ## Why
 
 Running unmodified Linux software inside a browser, at acceptable speed
 and with the browser's sandbox as isolation, lets work that today needs a
 server (playgrounds, teaching, sandboxes, development tools) run on the
-user's own device. OpenCPU is the engine that makes it possible; products
-built on it, such as Atlantic's runtime and its `opencpu` SDK, carry their
-own names and terms.
+user's own device. sparks is the engine that makes it possible; products
+built on it, such as Atlantic's runtime and its `@atlanticsh/sparks` SDK,
+carry their own terms.
+
+## Web first
+
+sparks has many inputs and one output:
+
+- **Inputs:** RISC-V (RV64GC) today; AArch64 and x86-64 next. More guest
+  architectures widen what the browser can run.
+- **Output:** WebAssembly only. The browser is the product, so every
+  optimization goes into the WebAssembly backend. A native backend
+  (Cranelift) is paused, not dropped: it can come back once the web
+  product is done.
+
+Outside the browser, the same WebAssembly runs under wasmtime, for tests
+and for Atlantic's internal tool; there is no desktop product.
 
 ## The layers
 
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ What is built on it: runtimes, products, tools                           │
-│ (Atlantic's runtime and SDK among them)                                  │
-└────────────────────┬──────────────────────────────────┬──────────────────┘
-                     │                                  │
-┌────────────────────┴──────────────┐  ┌────────────────┴──────────────────┐
-│ User mode (opencpu-user)          │  │ System mode (opencpu-system)      │
-│ ELF loader · syscall layer        │  │ Privileged CPU · soft-MMU         │
-│ Virtual FS · process snapshots    │  │ Devices · machine snapshots       │
-└────────────────────┬──────────────┘  └────────────────┬──────────────────┘
-                     └────────────────┬─────────────────┘
-┌─────────────────────────────────────┴────────────────────────────────────┐
-│ Runtime (opencpu-runtime)                                                │
-│ Dispatcher · block cache · guest memory interface                        │
-└─────────────────────────────────────┬────────────────────────────────────┘
-┌─────────────────────────────────────┴────────────────────────────────────┐
-│ Translation core                                                         │
-│ Decoders ─► Lifters ─► IR ─► Optimizations ─► Backends                   │
-│ (per ISA)   (per ISA)  (shared)               Wasm · Cranelift ·         │
-│                                              interpreter                 │
-└──────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│ Products: Atlantic's browser runtime, SDK, registry and playground   │
+└──────────────────────────────────┬───────────────────────────────────┘
+┌──────────────────────────────────┴───────────────────────────────────┐
+│ sparks-runtime (AGPL-3.0 or commercial)                              │
+│ ELF loader · Linux system calls · file system · processes · network  │
+│ images (on-demand) · snapshots · system mode (planned)               │
+└──────────────────────────────────┬───────────────────────────────────┘
+┌──────────────────────────────────┴───────────────────────────────────┐
+│ sparks (Apache-2.0)                                                  │
+│ decoder ─► lifter ─► IR ─► optimizer ─► WebAssembly backend          │
+│ (per ISA: riscv; aarch64, x86 next)        └─► reference interpreter │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
-**OpenCPU** includes the entire translation core, from the decoder onward, and
-the generic runtime. The **IR** is the most valuable part because it lets us
-add ISAs and hosts with N frontends and M backends in place of N×M translators.
+The **IR** is the most valuable part of the translator: each new guest
+architecture needs a decoder and a lifter, and gets the optimizer and the
+WebAssembly backend for free.
 
-### Proposed crates (crates.io)
+### Crates
 
-| Crate | Contents |
+Two crates are published, each a set of modules rather than a family of
+small crates:
+
+| Crate | Modules |
 |---|---|
-| `opencpu` | Facade that reexports the other crates and serves as the documentation entry point |
-| `opencpu-ir` | IR types, operations and terminators, with a stable specification |
-| `opencpu-decode-riscv`, `-aarch64`, `-x86` | Bytes → structured instruction and a disassembler |
-| `opencpu-lift-riscv`, `-aarch64`, `-x86` | Instruction → IR |
-| `opencpu-opt` | IR passes for dead flags, constants and redundant registers |
-| `opencpu-interp` | IR interpreter for correctness checks and fallback |
-| `opencpu-backend-wasm` | IR → WebAssembly modules (primary target) |
-| `opencpu-backend-cranelift` | IR → native code (x86-64, ARM64 and RISC-V hosts) |
-| `opencpu-runtime` | Dispatcher, block cache and guest memory interface shared by both modes |
-| `opencpu-user` | User mode with an ELF loader, Linux syscall layer and process snapshots |
-| `opencpu-system` | System mode with a privileged CPU, soft-MMU, devices and machine snapshots |
+| `sparks` | `ir`, `riscv::{decode, lift}`, `opt`, `interp`, `wasm`. Guest architectures will be modules behind features (`aarch64`, `x86`) once their code exists |
+| `sparks-runtime` | User mode today; system mode later, in the same crate |
 
-All the names above exist in the workspace (`crates/`) as `0.0.0` placeholders
-ready to publish on crates.io to reserve their names.
+The license follows the boundary: the translator is permissive, so anyone
+can build on it; the runtime, which turns it into a product, is copyleft
+or commercial.
 
-### First guest ISA
+### Images
 
-Use **RISC-V (RV64GC)** to validate the core. Its instruction format is the
-simplest, its privileged architecture and `virt` board are the easiest to
-emulate, and Debian (since version 13) and Alpine have official riscv64
-ports. That gives us real packages before we need x86. AArch64 comes next
-because of its large ecosystem, followed by x86-64 because of its complexity.
+`sparks-runtime` runs its own image format: a file system read on demand,
+in pieces, plus snapshots that resume a program where it stopped (a
+language's prompt, already warm). Images are planned to come from OCI
+images as well, so Dockerfiles and existing registries work; the runtime
+will still only run its own format, converted from OCI at the edge.
 
 ## Open questions
 
-1. ~~Core license~~. Decided on Apache-2.0 for the core and AGPL-3.0 plus
-   commercial licensing for the platforms. Drafting the commercial
+1. ~~Core license~~. Decided on Apache-2.0 for `sparks` and AGPL-3.0 plus
+   commercial licensing for `sparks-runtime`. Drafting the commercial
    agreement and contributor license agreement with a lawyer is still
    pending. See [LICENSING.md](../LICENSING.md).
-2. Which guest ISA should come after RISC-V, and when? AArch64 and x86-64
-   are in the [roadmap's backlog](roadmap.md#backlog).
-3. When does system mode start, and does it share the runtime crate with
-   user mode as planned?
+2. When do AArch64 and x86-64 start, and in which order? Both are in the
+   [roadmap's backlog](roadmap.md#backlog).
+3. When does system mode start?
 
 For CPU details that inform the IR design, see the
 [CPU requirements](cpu-requirements.md). For the engine's work, see the

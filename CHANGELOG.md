@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to OpenCPU as a whole are documented here: the
+All notable changes to sparks (called OpenCPU until December 2026) as a whole are documented here: the
 project's milestones, the browser example and playground, benchmarks,
 documentation and licensing. Each crate keeps its own `CHANGELOG.md` with
 its own version history.
@@ -9,13 +9,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project and its crates use
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). In 0.x, a
 version that adds features or breaks an API bumps the minor number. Crates
-are versioned independently, and a placeholder that only reserves its name
-stays at 0.0.0. Versions mark the commits where each stage was complete,
+are versioned independently. Versions mark the commits where each stage was complete,
 and from 0.7.0 on each one is tagged `vX.Y.Z` in git.
 
 ## [Unreleased]
 
+### Changed
+
+- **OpenCPU is now sparks**, and its output is WebAssembly only, for the
+  browser first. The inputs stay RISC-V (today), AArch64 and x86-64
+  (next); the Cranelift native backend is paused. The GitHub repository
+  is `atlanticsh/sparks`, and Atlantic's SDK is `@atlanticsh/sparks` on
+  npm.
+- **Sixteen crates become two published ones and an internal tool.**
+  `opencpu-ir`, `-decode-riscv`, `-lift-riscv`, `-interp`, `-opt` and
+  `-backend-wasm` are modules of [`sparks`](crates/sparks/CHANGELOG.md)
+  (Apache-2.0); `opencpu-user` is
+  [`sparks-runtime`](crates/sparks-runtime/CHANGELOG.md) (AGPL-3.0 or
+  commercial); `opencpu-cli` is `sparks-cli`, Atlantic's internal tool
+  (the `sparks` command), not published.
+- The test variables are `SPARKS_*` instead of `OPENCPU_*`
+  (`SPARKS_BUSYBOX`, `SPARKS_PYTHON`, `SPARKS_REQUIRE_LLVM_MC`, …).
+- `README.md`, `AGENTS.md`, `LICENSING.md`, `docs/vision.md`,
+  `docs/roadmap.md` and `docs/cpu-requirements.md` describe sparks, its
+  two crates and the WebAssembly focus.
+
 ### Removed
+
+- The placeholder crates `opencpu`, `opencpu-decode-aarch64`,
+  `opencpu-decode-x86`, `opencpu-lift-aarch64`, `opencpu-lift-x86`,
+  `opencpu-backend-cranelift`, `opencpu-runtime` and `opencpu-system`.
+  Guest architectures will be modules of `sparks` behind features once
+  their code exists; system mode will be part of `sparks-runtime`. The
+  names published on crates.io stay as they are.
 
 - The browser runtime (`opencpu-wasm`, the WebAssembly bindings), the
   image recipes and build (`images/`), the network gateway (`proxy/`),
@@ -280,26 +306,25 @@ lifter → IR → interpreter.
 
 | Crate | Version | License |
 |---|---|---|
-| [`opencpu-ir`](crates/opencpu-ir/CHANGELOG.md) | 0.4.0 | Apache-2.0 |
-| [`opencpu-decode-riscv`](crates/opencpu-decode-riscv/CHANGELOG.md) | 0.3.0 | Apache-2.0 |
-| [`opencpu-lift-riscv`](crates/opencpu-lift-riscv/CHANGELOG.md) | 0.5.0 | Apache-2.0 |
-| [`opencpu-interp`](crates/opencpu-interp/CHANGELOG.md) | 0.4.1 | Apache-2.0 |
-| [`opencpu-opt`](crates/opencpu-opt/CHANGELOG.md) | 0.1.0 | Apache-2.0 |
-| [`opencpu-backend-wasm`](crates/opencpu-backend-wasm/CHANGELOG.md) | 0.1.0 | Apache-2.0 |
-| [`opencpu-user`](crates/opencpu-user/CHANGELOG.md) | 0.9.0 | AGPL-3.0-only |
-| [`opencpu-cli`](crates/opencpu-cli/CHANGELOG.md) | 0.5.0 | AGPL-3.0-only |
-| `opencpu`, `opencpu-decode-aarch64`, `opencpu-decode-x86`, `opencpu-lift-aarch64`, `opencpu-lift-x86`, `opencpu-backend-cranelift` | 0.0.0 (placeholders) | Apache-2.0 |
-| `opencpu-runtime`, `opencpu-system` | 0.0.0 (placeholders) | AGPL-3.0-only |
+| [`sparks`](crates/sparks/CHANGELOG.md) | 0.1.0 | Apache-2.0 |
+| [`sparks-runtime`](crates/sparks-runtime/CHANGELOG.md) | 0.9.0 | AGPL-3.0-only |
+| [`sparks-cli`](crates/sparks-cli/CHANGELOG.md) (not published) | 0.5.0 | AGPL-3.0-only |
 
-[Unreleased]: https://github.com/atlanticsh/OpenCPU/compare/v0.9.0...HEAD
-[0.9.0]: https://github.com/atlanticsh/OpenCPU/tree/v0.9.0
-[0.8.0]: https://github.com/atlanticsh/OpenCPU/tree/v0.8.0
-[0.7.0]: https://github.com/atlanticsh/OpenCPU/tree/v0.7.0
-[0.6.1]: https://github.com/atlanticsh/OpenCPU/tree/ef20d06
-[0.6.0]: https://github.com/atlanticsh/OpenCPU/tree/b7c8d6c
-[0.5.0]: https://github.com/atlanticsh/OpenCPU/tree/528b2a6
-[0.4.0]: https://github.com/atlanticsh/OpenCPU/tree/7d02ef4
-[0.3.0]: https://github.com/atlanticsh/OpenCPU/tree/889c5e2
-[0.2.0]: https://github.com/atlanticsh/OpenCPU/tree/e1405a5
-[0.1.0]: https://github.com/atlanticsh/OpenCPU/tree/477cd89
-[0.0.0]: https://github.com/atlanticsh/OpenCPU/tree/ce8a81c
+Before the rename (December 2026), the versions were `opencpu-ir` 0.4.0,
+`opencpu-decode-riscv` 0.3.0, `opencpu-lift-riscv` 0.5.0, `opencpu-interp`
+0.4.1, `opencpu-opt` 0.1.0, `opencpu-backend-wasm` 0.1.0 (now `sparks`),
+`opencpu-user` 0.9.0 (now `sparks-runtime`) and `opencpu-cli` 0.5.0 (now
+`sparks-cli`).
+
+[Unreleased]: https://github.com/atlanticsh/sparks/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/atlanticsh/sparks/tree/v0.9.0
+[0.8.0]: https://github.com/atlanticsh/sparks/tree/v0.8.0
+[0.7.0]: https://github.com/atlanticsh/sparks/tree/v0.7.0
+[0.6.1]: https://github.com/atlanticsh/sparks/tree/ef20d06
+[0.6.0]: https://github.com/atlanticsh/sparks/tree/b7c8d6c
+[0.5.0]: https://github.com/atlanticsh/sparks/tree/528b2a6
+[0.4.0]: https://github.com/atlanticsh/sparks/tree/7d02ef4
+[0.3.0]: https://github.com/atlanticsh/sparks/tree/889c5e2
+[0.2.0]: https://github.com/atlanticsh/sparks/tree/e1405a5
+[0.1.0]: https://github.com/atlanticsh/sparks/tree/477cd89
+[0.0.0]: https://github.com/atlanticsh/sparks/tree/ce8a81c
